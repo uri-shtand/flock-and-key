@@ -10,7 +10,15 @@ Station word sessions add an optional edition and courier route in the existing 
 
 React renders six fixed visitor cases from `src/content/lostFound.ts`, with inline SVG art and native keyboard-operable buttons. `src/typing/LostFound.ts` validates the bounded sequence of first translation before answering, first answer and explicit advance per visitor. It derives correctness and assistance from the sequence. The versioned local slot `flock-key-vocabulary-lost-found-v3` preserves the current round. The v1 and v2 keys are retained, with a notice when an older key exists and no v3 round is saved. Like the other vocabulary stores, the slot is outside the parent dashboard, JSON/CSV export and parent reset.
 
-Lost & Found uses the shared frame's optional header controls and overlay callback. Its local media player owns the counter soundtrack and effects while GameShell suspends its background player. Music uses the existing persisted music setting. Effects have a local preference. The four other vocabulary games use the frame and save hook defaults.
+Lost & Found uses the shared frame's optional header controls and overlay callback. Its local media player owns the counter soundtrack and effects while GameShell suspends its background player. Music uses the existing persisted music setting. Effects have a local preference. Fix It, Dad!, Message Relay and Word Detectives use the frame and save hook defaults.
+
+## Café Shift v2
+
+`src/content/cafeShift.ts` authors twelve English tickets and their recipe rules. The pure reducer in `src/typing/CafeShift.ts` replays bounded actions from an empty dish and validates the order, preparation phase, packed editing lock, serve result and advance. Receipts preserve the actual served dish and whether help was used. At the per-order replay limit a valid dish can still be served, and the help demonstration can finish an incomplete dish.
+
+`CafeShift` uses native controls and the shared vocabulary frame. `CafeArt` takes the derived dish and transient motion cues, and draws inline isometric SVG. The café media player suspends audio and CSS motion when inactive. GameShell suspends its global music while Café Shift owns playback. Music uses the existing preference and effects use the local `flock-key-cafe-shift-effects` key.
+
+The `flock-key-vocabulary-cafe-shift-v2` slot syncs through the shared stale-tab check. The app retains v1 and shows a notice when only v1 exists. It starts v2 at the first order because the old index identifies a different recipe. The café run and effects preference are outside parent reporting, JSON/CSV export and parent reset. No bells or learning claims are generated. See [the implementation and verification record](english-grade-7/vocabulary-games/playtests/cafe-redesign-round1.md).
 
 ## Vocabulary concept gallery
 

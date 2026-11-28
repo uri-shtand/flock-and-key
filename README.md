@@ -19,6 +19,8 @@ Use **לחווה הקודמת ולשמירות שלה** to open the earlier farm
 
 Station home → **משחקונים** opens the five English vocabulary activities: Lost & Found, Café Shift, Fix It, Dad!, Message Relay, and Word Detectives. The activities use Hebrew controls and English requests, with free help and local resume. In Lost & Found, read two clues, click words for Hebrew translations, and return one of four illustrated objects with a single click.
 
+In Café Shift, read English tickets for twelve visitors across three service chapters. Add or remove ten illustrated ingredients, toast the bread, and cut and wrap half when requested. Incorrect serves leave the dish in place. Free Hebrew help and a demonstration are available. There is no timer. The café has its own music and effects, local resume, and a recap of served dishes and help used. See [the pass-one record](docs/english-grade-7/vocabulary-games/playtests/cafe-redesign-round1.md).
+
 Station home → **גלריית קונספט ארט** opens the five vocabulary-game concept illustrations separately. Choose a thumbnail or use previous/next; open the selected image at full size, or press Escape to return with focus restored. The gallery is view-only. Browsing does not change learning progress or bells. It fits the same three desktop target sizes; narrower layouts can scroll.
 
 The [five Hebrew game-design documents](docs/english-grade-7/vocabulary-games/README.md), [learning-studies synthesis](docs/english-grade-7/vocabulary-learning-studies.he.md) and [original product/mechanics research](docs/english-grade-7/vocabulary-mini-game-research.he.md) separate proposed learning mechanisms from implemented behavior. See [concept images, local AI provenance and remaining art limitations](docs/design/vocabulary-concept-art/README.md).

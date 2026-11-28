@@ -1,65 +1,173 @@
-import { cafeOrders } from "../../content/cafeShift";
-import { replayCafe, type CafeAction } from "../../typing/CafeShift";
+import { useLayoutEffect, useRef, useState } from "react";
+import { cafeGlossary, cafeIngredients, cafeOrders, cafePantry, cafeWaves, type Ingredient } from "../../content/cafeShift";
+import { cafeEditLimit, cafeMismatch, replayCafe, type CafeAction, type CafeState } from "../../typing/CafeShift";
 import { useVocabularyRun, VocabularyFrame } from "./VocabularyFrame";
+import { CafeIcon, CafePortrait, CafeToolIcon, PantryArt, SandwichArt } from "./CafeArt";
+import { useCafeAudio } from "./useCafeAudio";
+import "./cafeShift.css";
 
-function Sandwich({ cheese, tomato, split, packed, served }: NonNullable<ReturnType<typeof replayCafe>>) {
-  return <svg className="vocabulary-world" viewBox="0 0 400 240" aria-hidden="true">
-    <rect width="400" height="240" fill="#d1a179" />
-    <ellipse cx={packed === 1 ? 263 : packed === 2 ? 137 : 200} cy="132" rx={packed ? 104 : 145} ry="81" fill="#fff6dd" stroke="#467a73" strokeWidth="5" />
-    {(split ? [1, 2] : [0]).map(half => {
-      const x = !half ? 200 : half === 1 ? 137 : 263;
-      return <g key={half} transform={`translate(${x} 120)`}>
-        {half === packed ? <><path d="M-47-44H47V51H-47Z M-47-17H47 M0-44V51" fill="#f8dcad" stroke="#9a6448" strokeWidth="4" />{served && <path d="M-60-30H60L54 65H-54Z M-24-30V-44Q0-75 24-44V-30" fill="#b68555" stroke="#744834" strokeWidth="4" />}</> : <>
-          <rect x={half ? -46 : -95} y="-43" width={half ? 92 : 190} height="100" rx="22" fill="#ecbd79" stroke="#a86739" strokeWidth="7" />
-          {cheese && <path d={half ? "M-34-24L35-28L37 33L-30 41Z" : "M-78-24L80-28L84 33L-73 41Z"} fill="#fbd452" stroke="#ba833a" strokeWidth="3" />}
-          {tomato && <><circle cx="-17" cy="0" r="23" fill="#bb493c" /><circle cx="19" cy="26" r="21" fill="#cd6651" /></>}
-          {served && <path d="M-58-60H-8Q-5-27-23-29Q-24-10-58-11Z" fill="#fff6dd" />}
-        </>}
-        {split && <text x="0" y="93" textAnchor="middle" fill="#38251c" fontWeight="bold" fontSize="18">{packed ? half === packed ? "ארוז" : "בצלחת" : half}</text>}
-      </g>;
-    })}
-    {served && <path d="M345 34L353 44L373 22" fill="none" stroke="#326a54" strokeWidth="7" strokeLinecap="round" />}
-  </svg>;
+function feedbackText(feedback: CafeState["feedback"]) {
+  if (feedback.startsWith("add:")) return `אפשר להוסיף ${cafePantry[feedback.slice(4) as Ingredient]}.`;
+  if (feedback.startsWith("remove:")) return `הבקשה היא בלי ${cafePantry[feedback.slice(7) as Ingredient]}. אפשר להסיר אותו מהמנה.`;
+  switch (feedback) {
+    case "split": return "ההזמנה מבקשת שני חצאים. לחצו על חיתוך.";
+    case "join": return "ההזמנה היא לכריך שלם. חברו את החצאים.";
+    case "pack": return "ארזו חצי אחד והשאירו את השני בצלחת.";
+    case "toast": return "ההזמנה מבקשת כריך קלוי. לחצו על קלייה.";
+    default: return "";
+  }
 }
 
-export function CafeShift({ exit }: { exit: () => void }) {
-  const run = useVocabularyRun<CafeAction, NonNullable<ReturnType<typeof replayCafe>>>("cafe-shift", replayCafe);
+export function CafeShift({ exit, music, toggleMusic }: { exit: () => void; music: boolean; toggleMusic: () => void }) {
+  const run = useVocabularyRun<CafeAction, CafeState>("cafe-shift", replayCafe, {
+    version: 2,
+    syncTabs: true,
+    previousVersionNotice: "בית הקפה התחדש. מתחילים משמרת חדשה. השמירה הקודמת נשארה בדפדפן.",
+  });
   const { state, send } = run;
+  const audio = useCafeAudio(music, toggleMusic, run.resumed);
+  const [motion, setMotion] = useState<Ingredient | "serve" | null>(null);
   const order = cafeOrders[state.index];
-  const end = state.index === cafeOrders.length - 1;
-  const feedback = {
-    cheese: state.cheese ? "בבקשה בלי גבינה. אפשר להסיר רק אותה." : "חסרה גבינה. שאר המנה נשארת כאן.",
-    tomato: state.tomato ? "בבקשה בלי עגבנייה. הגבינה יכולה להישאר." : "חסרה עגבנייה. אפשר להוסיף אותה כאן.",
-    split: "אפשר לחלק לשני חצאים שווים.",
-    pack: "חצי אחד מחכה לאריזה, והשני נשאר בצלחת.",
-    "": "",
-  };
-  return <VocabularyFrame title="המשמרת בבית הקפה" exit={exit} warning={run.warning} resumed={run.resumed} onHelp={() => send("help")} help={<>
-    <p><bdi lang="en">without</bdi> פירושו בלי. <bdi lang="en">half</bdi> הוא אחד משני חלקים שווים.</p>
-    {!state.served && <form method="dialog"><button className="secondary" onClick={() => send("show")}>הדגימו את המנה</button></form>}
-  </>}>
-    <div className="vocabulary-layout">
-      <div>
-        <Sandwich {...state} />
-        {!state.served && <div className="vocabulary-actions">
-          <button className="secondary" aria-pressed={state.cheese} onClick={() => send("cheese")}>גבינה</button>
-          <button className="secondary" aria-pressed={state.tomato} onClick={() => send("tomato")}>עגבנייה</button>
-          {order.split && !state.packed && <button className="secondary" onClick={() => send(state.split ? "join" : "split")}>{state.split ? "לחבר חצאים" : "לחלק לשניים"}</button>}
-          {state.split && (state.packed
-            ? <button className="secondary" onClick={() => send("unpack")}>לפתוח אריזה</button>
-            : <><button className="secondary" onClick={() => send("pack-one")}>לארוז חצי 1</button>
-                <button className="secondary" onClick={() => send("pack-two")}>לארוז חצי 2</button></>)}
-        </div>}
+  const wave = Math.floor(state.index / 4);
+  const capped = state.edits >= cafeEditLimit;
+  const locked = !!state.packed || capped;
+  const [notice, setNotice] = useState("");
+  const focusNext = useRef(false);
+  const focusResume = useRef(run.resumed);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useLayoutEffect(() => {
+    if (focusNext.current) {
+      focusNext.current = false;
+      heading.current?.focus();
+    }
+  }, [state.index]);
+
+  function act(action: CafeAction) {
+    setNotice("");
+    if (!send(action)) return false;
+    const item = cafeIngredients.find(item => item === action);
+    if (item) {
+      const removing = state.ingredients.includes(item);
+      setMotion(removing ? null : item);
+      if (!removing && state.edits + 1 < cafeEditLimit) setNotice("המצרך נוסף לכל הכריך.");
+      audio.interact(removing ? "remove" : "add");
+    } else if (action === "serve") {
+      const wrong = !!cafeMismatch(state);
+      setMotion(wrong ? null : "serve");
+      audio.interact(wrong ? "correct" : "serve");
+    } else {
+      setMotion(null);
+      audio.interact(action === "next" ? undefined : "prep");
+    }
+    return true;
+  }
+
+  return <VocabularyFrame className="cafe" title="המשמרת בבית הקפה" exit={exit} warning={run.warning} resumed={run.resumed}
+    utilityIcons={{ help: <CafeIcon kind="help" />, pause: <CafeIcon kind="pause" />, exit: <CafeIcon kind="exit" /> }}
+    controls={<>
+      <button className="secondary" aria-label="מוזיקה" title="מוזיקה" aria-pressed={music} onClick={audio.toggleMusic}>
+        <CafeIcon kind="music" muted={!music} />
+      </button>
+      <button className="secondary" aria-label="צלילים" title="צלילים" aria-pressed={audio.effects} onClick={audio.toggleEffects}>
+        <CafeIcon kind="effects" muted={!audio.effects} />
+      </button>
+    </>}
+    onOverlayChange={open => {
+      audio.overlayChanged(open);
+      if (!open && focusResume.current) {
+        focusResume.current = false;
+        heading.current?.focus();
+      }
+    }}
+    onHelp={() => { if (!state.supported && order && !state.served) send("help"); }}
+    help={<>
+      <p>קוראים את ההזמנה ובוחרים מצרכים. לחיצה נוספת מסירה מצרך. הלחם כבר על הקרש.</p>
+      <dl className="cafe-glossary">{Object.entries(cafeGlossary).map(([word, value]) =>
+        <div key={word}><dt dir="ltr" lang="en">{word}</dt><dd>{value}</dd></div>)}</dl>
+      {order && !state.served && (!capped || cafeMismatch(state)) && <form method="dialog">
+        <button type="submit" className="secondary" onClick={() => act("show")}>הדגימו את המנה</button>
+      </form>}
+    </>}>
+    <audio ref={audio.soundtrack} src="/audio/cafe-shift-loop.wav" preload="auto" loop data-testid="cafe-music" />
+    {order ? <>
+      <div className="cafe-chapter" data-wave={wave}>
+        <strong>{cafeWaves[wave]}</strong>
+        <span>הזמנה {state.index + 1} מתוך {cafeOrders.length}</span>
+        <ol aria-label="תור הלקוחות">{cafeOrders.slice(wave * 4, wave * 4 + 4).map((visitor, position) =>
+          <li key={visitor.name} title={visitor.name} aria-label={visitor.name} data-done={state.index % 4 > position || undefined}
+            aria-current={state.index % 4 === position ? "step" : undefined}><CafePortrait index={wave * 4 + position} served={state.index % 4 > position} /></li>)}</ol>
       </div>
-      <div className="vocabulary-task">
-        <p>הזמנה {state.index + 1} מתוך {cafeOrders.length}</p>
-        <h2>{order.name}</h2>
-        <p lang="en" dir="ltr" className="vocabulary-english">{order.request}</p>
-        {order.split && !state.served && <p><bdi lang="en">Now:</bdi> בצלחת · <bdi lang="en">Later:</bdi> באריזה</p>}
-        <p className="vocabulary-feedback" role="status">{state.served ? order.outcome : feedback[state.feedback]}</p>
-        {state.served ? <button onClick={() => end ? run.restart() : send("next")}>{end ? "משמרת חדשה" : "ההזמנה הבאה"}</button>
-          : <button onClick={() => send("serve")}>להגיש ל{order.name}</button>}
+      <div className="cafe-columns">
+        <article className="cafe-ticket">
+          <header><CafePortrait index={state.index} served={state.served} /><h2 ref={heading} tabIndex={-1}>{order.name}</h2></header>
+          <p lang="en" dir="ltr">{order.request}</p>
+        </article>
+        <div className="cafe-board" aria-label="משטח הכנה" data-frozen={audio.frozen} onAnimationEnd={() => setMotion(null)}>
+          <div className="cafe-preparation" role="group" aria-label="מצב ההכנה">
+            {state.toasted ? "קלוי" : "לא קלוי"} · {state.packed ? `חצי ${state.packed} ארוז` : state.split ? "שני חצאים" : "כריך שלם"}
+          </div>
+          <div className="cafe-plate">
+            <SandwichArt state={state} motion={motion} />
+            {state.split && <div className="cafe-portion-labels" dir="ltr">
+              {([1, 2] as const).map(half => <span key={half} dir="rtl">חצי {half}{state.packed ? state.packed === half ? " · ארוז" : " · בצלחת" : ""}</span>)}
+            </div>}
+          </div>
+          <div className="cafe-tools" role="group" aria-label="הכנת הכריך">
+            <div className="cafe-main-tools">
+              <button className="secondary" aria-pressed={state.toasted} disabled={locked || state.served} onClick={() => act("toast")}>
+                <CafeToolIcon kind="toast" />קלייה
+              </button>
+              <button className="secondary" aria-pressed={state.split} disabled={locked || state.served}
+                onClick={() => act(state.split ? "join" : "split")}>
+                <CafeToolIcon kind={state.split ? "join" : "split"} />{state.split ? "לחבר חצאים" : "לחלק לשניים"}
+              </button>
+            </div>
+            <div className="cafe-wrap-tools" dir="ltr">
+              {state.split && ([1, 2] as const).map(half => {
+                const packed = state.packed === half;
+                if (state.packed && !packed) return null;
+                return <button key={half} className="secondary" dir="rtl" style={{ gridColumn: half }}
+                  disabled={capped || state.served} onClick={() => act(packed ? "unpack" : half === 1 ? "pack-one" : "pack-two")}>
+                  <CafeToolIcon kind={packed ? "unpack" : "pack"} />{packed ? "לפתוח אריזה" : `לארוז חצי ${half}`}
+                </button>;
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="cafe-pantry" role="group" aria-label="מצרכים">
+          {cafeIngredients.map(item => <button className="secondary" key={item} disabled={locked || state.served}
+            aria-label={`${cafePantry[item]} · ${item}`} aria-pressed={state.ingredients.includes(item)} onClick={() => act(item)}>
+            <PantryArt item={item} /><span>{cafePantry[item]}</span><span lang="en" dir="ltr">{item}</span>
+            {state.ingredients.includes(item) && <span className="cafe-selected" aria-hidden="true">✓</span>}
+          </button>)}
+        </div>
       </div>
-    </div>
+      <div className="cafe-feedback">
+        <p role="status">{state.served ? order.outcome : capped
+          ? notice || "אפשר לפתוח עזרה ולבחור בהדגמת המנה כדי להמשיך."
+          : state.feedback ? feedbackText(state.feedback) + (state.packed ? " לשינוי המנה פתחו את האריזה." : "")
+          : state.packed ? "חצי ארוז וחצי בצלחת. לשינוי המנה פתחו את האריזה."
+          : notice || "קראו את ההזמנה, בחרו מצרכים והגישו."}</p>
+        {state.served
+          ? <button onClick={() => { if (act("next")) focusNext.current = true; }}>
+            {state.index === cafeOrders.length - 1 ? "לסיכום המשמרת" : "ההזמנה הבאה"}
+          </button>
+          : <button onClick={() => {
+            if (!act("serve") && capped) setNotice("פתחו עזרה ובחרו בהדגמת המנה.");
+          }}>להגיש ל{order.name}</button>}
+      </div>
+    </> : <div className="cafe-summary">
+      <h2 ref={heading} tabIndex={-1}>המשמרת הסתיימה</h2>
+      <ul>{state.receipts.map((dish, index) => <li key={index}>
+        <CafePortrait index={index} served /><strong>{cafeOrders[index].name}</strong>
+        <span>{dish.ingredients.map(item => cafePantry[item]).join(" · ")}</span>
+        {(dish.toasted || dish.packed || dish.supported) && <small>
+          {[dish.toasted && "קלוי", dish.packed && "חצי ארוז", dish.supported && "עם עזרה"].filter(Boolean).join(" · ")}
+        </small>}
+      </li>)}</ul>
+      <p>הוגשו {state.receipts.length} הזמנות. נעזרתם בעזרה ב־{state.receipts.filter(dish => dish.supported).length} מהן.</p>
+      <button onClick={() => { if (run.restart()) focusNext.current = true; }}>משמרת חדשה</button>
+    </div>}
   </VocabularyFrame>;
 }

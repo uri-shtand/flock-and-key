@@ -159,7 +159,7 @@ export function GameShell() {
     const handler = () => {
       if (document.hidden) audio.current?.pause();
       else audio.current?.setMusic(
-        progress.settings.music && screen !== "parent" && screen !== "songs" && screen !== "lost-found" && !paused,
+        progress.settings.music && screen !== "parent" && screen !== "songs" && screen !== "lost-found" && screen !== "cafe-shift" && !paused,
       );
     };
     handler();
@@ -601,7 +601,7 @@ export function GameShell() {
   function setSetting(name: "music" | "speech") {
     const enabled = !progress.settings[name];
     if (name === "music") {
-      audio.current?.setMusic(enabled && !paused && screen !== "parent" && screen !== "lost-found" && !document.hidden);
+      audio.current?.setMusic(enabled && !paused && screen !== "parent" && screen !== "lost-found" && screen !== "cafe-shift" && !document.hidden);
     } else if (!enabled) {
       audio.current?.stopSpeech();
     }
@@ -654,7 +654,7 @@ export function GameShell() {
           <span className="balance" data-testid="balance">
             🔔 {progress.balance}
           </span>
-          {screen !== "songs" && screen !== "lost-found" && <>
+          {screen !== "songs" && screen !== "lost-found" && screen !== "cafe-shift" && <>
             <button
               className="icon-button"
               aria-pressed={progress.settings.music}
@@ -696,7 +696,7 @@ export function GameShell() {
       ) : screen === "fix-it-dad" ? (
         <FixItDad exit={() => setScreen("activities")} />
       ) : screen === "cafe-shift" ? (
-        <CafeShift exit={() => setScreen("activities")} />
+        <CafeShift music={progress.settings.music} toggleMusic={() => setSetting("music")} exit={() => setScreen("activities")} />
       ) : screen === "lost-found" ? (
         <LostFound music={progress.settings.music} toggleMusic={() => setSetting("music")} exit={() => setScreen("activities")} />
       ) : screen === "gallery" ? (
@@ -741,7 +741,7 @@ export function GameShell() {
         </>
       ) : station && screen === "activities" ? (
         <StationActivities vocabulary={id => {
-          if (id === "lost-found") audio.current?.pause();
+          if (id === "lost-found" || id === "cafe-shift") audio.current?.pause();
           setScreen(id);
         }} start={openActivity} resumeMode={standaloneSave && stationStages[standaloneSave.stage].mode}
           resume={() => { if (standaloneSave) resume(standaloneSave); }} savedDetective={Boolean(progress.detective?.some(run => run.version === 3))}

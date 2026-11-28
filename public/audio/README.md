@@ -22,3 +22,23 @@ All playback uses local static files. There is no browser speech synthesis, remo
 ## Lost & Found v0.4
 
 The counter loops the existing original arrangement `letters-on-the-way.wav` at volume 0.08. `lost-found-return.wav` and `lost-found-correct.wav` are original short synthesized return and correction cues. Regenerate both with `python3 scripts/prepare-lost-found-sfx.py` using the standard library. The envelopes and note sequences are defined in the script.
+
+## Café Shift
+
+The six `cafe-shift-*.wav` files are original, code-authored audio rendered offline by
+`scripts/prepare-cafe-audio.py`. The script uses Python's standard library and a fixed
+seed for the brush pulse. There are no samples, recordings or external audio sources.
+The 16-bar loop uses mallet-like keys, plucked bass and a quiet brushed pulse at 94 BPM.
+Format is mono, 22,050 Hz, 16-bit PCM. The café sets media volume to .08 for music and
+.28 for cues, with independent preferences.
+
+| File suffix | Duration (s) | Peak (dBFS) |
+| --- | ---: | ---: |
+| loop | 40.851 | -14.1 |
+| add | 0.255 | -15.6 |
+| remove | 0.255 | -15.2 |
+| prep | 0.270 | -15.4 |
+| serve | 0.350 | -11.2 |
+| correct | 0.300 | -16.8 |
+
+The generator reports peak from quantized samples. Human listening review is pending.
