@@ -159,7 +159,7 @@ export function GameShell() {
     const handler = () => {
       if (document.hidden) audio.current?.pause();
       else audio.current?.setMusic(
-        progress.settings.music && screen !== "parent" && screen !== "songs" && !paused,
+        progress.settings.music && screen !== "parent" && screen !== "songs" && screen !== "lost-found" && !paused,
       );
     };
     handler();
@@ -601,7 +601,7 @@ export function GameShell() {
   function setSetting(name: "music" | "speech") {
     const enabled = !progress.settings[name];
     if (name === "music") {
-      audio.current?.setMusic(enabled && !paused && screen !== "parent" && !document.hidden);
+      audio.current?.setMusic(enabled && !paused && screen !== "parent" && screen !== "lost-found" && !document.hidden);
     } else if (!enabled) {
       audio.current?.stopSpeech();
     }
@@ -654,7 +654,7 @@ export function GameShell() {
           <span className="balance" data-testid="balance">
             🔔 {progress.balance}
           </span>
-          {screen !== "songs" && <>
+          {screen !== "songs" && screen !== "lost-found" && <>
             <button
               className="icon-button"
               aria-pressed={progress.settings.music}
@@ -698,7 +698,7 @@ export function GameShell() {
       ) : screen === "cafe-shift" ? (
         <CafeShift exit={() => setScreen("activities")} />
       ) : screen === "lost-found" ? (
-        <LostFound exit={() => setScreen("activities")} />
+        <LostFound music={progress.settings.music} toggleMusic={() => setSetting("music")} exit={() => setScreen("activities")} />
       ) : screen === "gallery" ? (
         <ConceptGallery onExit={leave} />
       ) : screen === "songs" ? (
@@ -740,7 +740,10 @@ export function GameShell() {
           </section>
         </>
       ) : station && screen === "activities" ? (
-        <StationActivities vocabulary={setScreen} start={openActivity} resumeMode={standaloneSave && stationStages[standaloneSave.stage].mode}
+        <StationActivities vocabulary={id => {
+          if (id === "lost-found") audio.current?.pause();
+          setScreen(id);
+        }} start={openActivity} resumeMode={standaloneSave && stationStages[standaloneSave.stage].mode}
           resume={() => { if (standaloneSave) resume(standaloneSave); }} savedDetective={Boolean(progress.detective?.some(run => run.version === 3))}
           savedSong={Boolean(progress.rehearsals?.some(run => run.song === "soundcheck"))} back={leave} />
       ) : station && screen === "shop" ? (

@@ -18,3 +18,7 @@ All playback uses local static files. There is no browser speech synthesis, remo
 `rehearsals/rhythm.mp3`, `busted.mp3` ו־`gitchee.mp3` הם עותקים של שלוש הקלטות המשתמש שבתיקייה `temp-music`. שמות הקבצים הקצרים משמשים את הנגן המקומי. הטקסט, התרגום לעברית וזמני ההתחלה והסיום נמצאים ב־`src/content/rehearsalLyrics.json`. התמלול הוכן מקומית מקובצי המשתמש, הושווה בין שני תמלולים ונערך לפני התרגום. השורות שהצריכו ניחוש מפורש מסומנות לבדיקה. טווחי ההשמעה עוקפים פתיח דבור ושמע נוסף שמופיעים בחלק מהקבצים.
 
 `rehearsals/boots.wav`, `sock.wav` ו־`cheer.wav` הם שלושת קטעי החווה המקוריים. בכל קובץ 27 שניות עם דקלום אנגלי סינתטי של Flite שעובד מראש מעל ליווי מוזיקלי מקורי. הקטעים והמילים מופיעים בקבוצה ״שירי החווה״.
+
+## Lost & Found v0.4
+
+The counter loops the existing original arrangement `letters-on-the-way.wav` at volume 0.08. `lost-found-return.wav` and `lost-found-correct.wav` are original short synthesized return and correction cues. Regenerate both with `python3 scripts/prepare-lost-found-sfx.py` using the standard library. The envelopes and note sequences are defined in the script.

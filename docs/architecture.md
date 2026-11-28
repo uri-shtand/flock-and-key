@@ -6,11 +6,17 @@ The default entry is the station. `?edition=farm` opens the earlier edition for 
 
 Station word sessions add an optional edition and courier route in the existing local profile. The edition distinguishes saved tasks and active slots from the farm. Authored route words are checked when reloading a station save. The same catalog ledger keeps historical prize IDs alongside new station prizes. Detective editions 3 and 4 use the existing replayable notebook and evidence model with station-specific places, sources and proof groups. The parcel receipt is tracked as a case event, separate from independent spelling. The new soundcheck uses the existing rehearsal score and save format under its own song ID. All are included in the existing export and reset behavior. Gatekeepers retains its own storage and implementation. See the [station implementation notes](design/rural-station-implementation.md).
 
+## Lost & Found v0.5
+
+React renders six fixed visitor cases from `src/content/lostFound.ts`, with inline SVG art and native keyboard-operable buttons. `src/typing/LostFound.ts` validates the bounded sequence of first translation before answering, first answer and explicit advance per visitor. It derives correctness and assistance from the sequence. The versioned local slot `flock-key-vocabulary-lost-found-v3` preserves the current round. The v1 and v2 keys are retained, with a notice when an older key exists and no v3 round is saved. Like the other vocabulary stores, the slot is outside the parent dashboard, JSON/CSV export and parent reset.
+
+Lost & Found uses the shared frame's optional header controls and overlay callback. Its local media player owns the counter soundtrack and effects while GameShell suspends its background player. Music uses the existing persisted music setting. Effects have a local preference. The four other vocabulary games use the frame and save hook defaults.
+
 ## Vocabulary concept gallery
 
 `GameShell` exposes a `gallery` screen from station home. `ConceptGallery` uses the authored `src/content/vocabularyConcepts.ts` catalogue and local WebP files; the selected index and image-error state are transient React state. It creates no learning events, runs, rewards, progress schema or separate store. Existing audio controls remain available. Escape/back restores focus to the gallery entry. A failed illustration has a text fallback and does not prevent choosing another image or leaving. See [art provenance and implementation notes](design/vocabulary-concept-art/README.md).
 
-The five vocabulary mini-games and their shared learning model remain design proposals; their images are not interactive scenes. Production PNG sources live under `docs/design/vocabulary-concept-art/`, with smaller runtime derivatives in `public/assets/vocabulary-concepts/`. No generation service runs in the browser.
+The five vocabulary mini-games are available from station activities. The concept gallery is a separate, view-only screen. Production PNG sources live under `docs/design/vocabulary-concept-art/`, with smaller runtime derivatives in `public/assets/vocabulary-concepts/`. No generation service runs in the browser.
 
 ## Farm edition and shared engines
 

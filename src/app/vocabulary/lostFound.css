@@ -1,0 +1,196 @@
+.lost-found {
+  background: #fff6e4;
+  color: #332b2c;
+  border-color: #ceb48e;
+}
+
+.lost-found .vocabulary-heading { gap: 6px; }
+.lost-found .vocabulary-heading > div { gap: 5px; }
+.lost-found > [role="alert"] { margin: 4px 0 8px; }
+
+.lost-visitor {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 1fr) minmax(180px, .57fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 9px;
+  padding: 8px 14px;
+  border: 1px solid #e4caa0;
+  border-radius: 15px;
+  background: #fffdf5;
+}
+.lost-person { display: flex; align-items: center; gap: 8px; }
+.lost-person svg { width: 64px; flex: none; }
+.lost-person h2 { font-size: 1.15rem; margin: 0; }
+.lost-person small { white-space: nowrap; color: #6d5042; }
+.lost-clues p { margin: 0; font: 600 clamp(1.15rem, 2.35vw, 1.75rem)/1.4 Georgia, serif; text-align: left; }
+.lost-found .lost-word {
+  display: inline;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+  color: #253e38;
+  background: transparent;
+  box-shadow: none;
+  text-underline-offset: .17em;
+}
+.lost-found .lost-word:hover:not(:disabled),
+.lost-found .lost-word:active:not(:disabled) {
+  background: #e1efe2;
+  transform: none;
+  box-shadow: none;
+}
+.lost-word:hover, .lost-word[aria-pressed="true"] { text-decoration: underline; }
+.lost-word[aria-pressed="true"] { background: #e1efe2; }
+.lost-translation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 43px;
+  padding: 2px 8px;
+  border-inline-start: 2px solid #ddb781;
+  color: #624735;
+}
+.lost-found .lost-translation button { padding: 1px 7px; min-height: 29px; }
+.lost-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 15px 14px 20px;
+  border: 2px solid #735040;
+  border-bottom: 12px solid #784c37;
+  border-radius: 13px;
+  background: repeating-linear-gradient(90deg, #201e2112 0 1px, transparent 1px 72px),
+    linear-gradient(#bc865e 0 74%, #d5a272 74% 79%, #a16646 79%);
+}
+.lost-found .lost-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 6px 8px 20px;
+  min-width: 0;
+  border: 2px solid #ad835e;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 25%, #fff9e8, #f2dfbd 85%);
+  box-shadow: 0 4px #50372e50, inset 0 0 0 3px #fffafca0;
+  color: #392d32;
+}
+.lost-choice svg { display: block; width: 100%; height: clamp(106px, calc(33vh - 56px), 225px); }
+/* Keep the illustrated cards still and preserve locked feedback under the pointer. */
+:where(.lost-found) .lost-choice:hover:not(:disabled),
+:where(.lost-found) .lost-choice:active:not(:disabled) {
+  transform: none;
+  background: radial-gradient(ellipse at 50% 25%, #fff9e8, #f2dfbd 85%);
+  box-shadow: 0 4px #50372e50, inset 0 0 0 3px #fffafca0;
+}
+.lost-found .lost-choice:not([aria-disabled="true"]):hover { border-color: #31584e; }
+.lost-found .lost-choice { transition: none; }
+.lost-choice[aria-disabled="true"] { cursor: default; }
+.lost-choice[data-in-flight="true"] > svg { opacity: .22; }
+.lost-found .lost-choice[data-result="match"] { border-color: #2d6353; box-shadow: inset 0 0 0 2px #2d6353; background: #e8f2de; }
+.lost-found .lost-choice[data-result="wrong"] { border-color: #955340; }
+.lost-tag {
+  position: absolute;
+  inset-block-end: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: #fffbef;
+  font-size: .82rem;
+}
+.lost-feedback {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  background: #fffdf5;
+  border-radius: 10px;
+}
+.lost-feedback button { flex: none; padding: 7px 15px; min-height: 38px; }
+@media (max-height: 760px) and (min-width: 741px) {
+  main .lost-found { padding-block: 12px; }
+  .lost-visitor { padding-block: 5px; }
+  .lost-shelf { padding-block: 10px 13px; }
+}
+.lost-summary { text-align: center; padding: 10px; background: #fffdf5; border-radius: 12px; }
+@media (max-width: 740px) {
+  .lost-visitor { grid-template-columns: auto minmax(0, 1fr); }
+  .lost-translation { grid-column: 1 / -1; }
+  .lost-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.lost-feedback-line { display: block; }
+.lost-found .lost-word[data-missed="true"] { background: #ffebac; text-decoration: underline; }
+.lost-choice svg[data-highlight~="detail"] .lost-feature {
+  stroke: #803d1f;
+  stroke-width: 5px;
+  paint-order: stroke fill;
+}
+.lost-choice svg[data-highlight~="detail"] .lost-stripes { stroke: #933d20; stroke-width: 2.5px; }
+.lost-choice svg[data-highlight~="color"] .lost-colored-body { stroke: #732f18; stroke-width: 4px; }
+.lost-choice svg[data-highlight~="noun"] > g { filter: drop-shadow(0 0 3px #90501f); }
+.lost-portrait { position: relative; flex: none; }
+.lost-portrait > svg { display: block; }
+.lost-received { position: absolute; inset: auto -8px -3px auto; }
+.lost-person .lost-received svg { display: block; width: 36px; }
+.lost-received[data-in-flight="true"] { visibility: hidden; }
+.lost-delivery {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  animation: lost-return 680ms cubic-bezier(.26,.68,.34,1) both;
+}
+.lost-delivery svg { width: 100%; height: 100%; }
+.lost-delivery[data-frozen="true"] { animation-play-state: paused; }
+@keyframes lost-return {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(var(--return-x), var(--return-y)) scale(var(--return-scale)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost-delivery { display: none; }
+  .lost-choice[data-in-flight="true"] > svg { opacity: 1; }
+  .lost-received[data-in-flight="true"] { visibility: visible; }
+}
+
+.lost-found .vocabulary-heading h1 { font-size: clamp(1.05rem, 1.7vw, 1.35rem); }
+.lost-found .vocabulary-heading button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid #a88c68;
+  border-radius: 9px;
+  background: #f7edda;
+  color: #44382d;
+  box-shadow: none;
+}
+.lost-found .vocabulary-heading button svg { width: 22px; height: 22px; }
+.lost-found .vocabulary-heading button:hover { background: #f0dfbc; transform: none; }
+.lost-found button:focus-visible { outline: 3px solid #2f596f; outline-offset: 2px; }
+.lost-summary h2 { margin: 0 0 10px; }
+.lost-summary p { margin: 5px 0; font-size: .92rem; }
+.lost-summary > button { margin-top: 8px; }
+.lost-people {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.lost-people li { min-height: 92px; padding: 3px; background: #f9efdc; border-radius: 10px; }
+.lost-people small { display: block; }
+.lost-summary-art { display: flex; justify-content: center; align-items: center; gap: 4px; }
+.lost-summary-art svg { height: 48px; max-width: 45%; }
+
+@media (max-height: 650px) and (min-width: 741px) {
+  .lost-found > [role="alert"] ~ .lost-summary .lost-people {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

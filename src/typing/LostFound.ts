@@ -1,56 +1,51 @@
 import { lostCases } from "../content/lostFound";
 
-const actions = ["left", "right", "inspect-left", "inspect-right", "pattern", "location", "help", "show", "give", "next"] as const;
-export type LostAction = typeof actions[number];
-type Side = "left" | "right";
-type LostState = {
-  index: number;
-  selected: Side | null;
-  inspection: Side | null;
-  knowsLocation: boolean;
-  feedback: "pattern" | "location" | "clarify" | "wrong" | "";
-  supported: boolean;
-  wrong: number;
-  delivered: boolean;
-};
-
-function start(index: number): LostState {
-  return { index, selected: null, inspection: null, knowsLocation: false, feedback: "", supported: false, wrong: 0, delivered: false };
-}
-
-export function lostFound(state: LostState, action: LostAction): LostState | null {
-  const item = lostCases[state.index];
-  if (state.delivered) return action === "next" && state.index < lostCases.length - 1 ? start(state.index + 1) : null;
-  switch (action) {
-    case "left":
-    case "right": return { ...state, selected: action, feedback: "" };
-    case "inspect-left":
-    case "inspect-right": {
-      const side = action === "inspect-left" ? "left" : "right";
-      return { ...state, inspection: state.inspection === side ? null : side };
-    }
-    case "pattern": return { ...state, feedback: "pattern" };
-    case "location": return { ...state, knowsLocation: true, feedback: "location" };
-    case "help": return { ...state, supported: true };
-    case "show": return { ...state, supported: true, knowsLocation: true, selected: item.correct };
-    case "give":
-      if (!state.selected) return null;
-      if (item.shape === "backpack" && !state.knowsLocation) return { ...state, feedback: "clarify" };
-      return state.selected === item.correct
-        ? { ...state, delivered: true }
-        : { ...state, wrong: state.wrong + 1, feedback: "wrong" };
-    case "next": return null;
-  }
-}
+type Answer = { slot: number; correct: boolean; assisted: boolean };
+export type LostAction = `answer:${number}` | `word:${number}` | "next";
 
 export function replayLostFound(events: unknown) {
-  if (!Array.isArray(events)) return null;
-  let state = start(0);
+  if (!Array.isArray(events) || events.length > lostCases.length * 3) return null;
+  let index = 0;
+  let translated = false;
+  const answers: Answer[] = [];
   for (const event of events) {
-    if (!actions.includes(event)) return null;
-    const next = lostFound(state, event);
-    if (!next) return null;
-    state = next;
+    const item = lostCases[index];
+    if (!item || typeof event !== "string") return null;
+    const answered = answers.length > index;
+    if (event === "next" && answered) {
+      index++;
+      translated = false;
+    } else if (!answered && !translated && /^word:(0|[1-9][0-9]?)$/.test(event) &&
+      Number(event.slice(5)) < item.sentences.flat().length) {
+      translated = true;
+    } else if (!answered && /^answer:[0-3]$/.test(event)) {
+      const slot = Number(event.slice(7));
+      answers.push({ slot, correct: slot === item.correct, assisted: translated });
+    } else {
+      return null;
+    }
   }
-  return state;
+  return { index, answers, translated };
+}
+
+export type LostClueKind = "noun" | "color" | "detail";
+
+export function explainLostMismatch(item: typeof lostCases[number], slot: number) {
+  const target = item.options[item.correct];
+  const chosen = item.options[slot];
+  if (!chosen || slot === item.correct) return null;
+  const [, , , color, noun] = item.sentences[0];
+  const clues: { kind: LostClueKind; english: string; hebrew: string }[] = [];
+  if (chosen.shape !== target.shape) {
+    clues.push({ kind: "noun", english: noun[0], hebrew: noun[1] });
+    return { chosen: chosen.noun, clues };
+  }
+  const wrongColor = chosen.color !== target.color;
+  const wrongDetail = chosen.detail !== target.detail;
+  if (wrongColor) clues.push({ kind: "color", english: color[0], hebrew: color[1] });
+  if (wrongDetail) clues.push({ kind: "detail", english: item.why[1], hebrew: item.why[2] });
+  return {
+    chosen: [chosen.noun, wrongColor && chosen.colorName, wrongDetail && chosen.feature].filter(Boolean).join(" "),
+    clues,
+  };
 }

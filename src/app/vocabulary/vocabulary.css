@@ -12,13 +12,6 @@
 .vocabulary-dialog::backdrop { background: #21160db0; }
 .vocabulary-dialog form { margin-top: 10px; }
 .vocabulary-screen > footer { display: none; }
-.lost-counter { display: flex; justify-content: space-evenly; gap: 8px; align-items: center; padding: 18px 12px; border-radius: 14px; background: linear-gradient(#ead6bb 70%, #aa7554 70%); }
-.lost-counter > div { text-align: center; }
-.lost-object { display: grid; justify-items: center; margin: 0 auto 8px; }
-.lost-object svg, .lost-result svg { width: 110px; display: block; margin-inline: auto; }
-.lost-object[aria-pressed="true"] { outline: 3px solid #366555; }
-.lost-counter p { margin: 6px 0 0; color: #24150e; background: #fff7e7; border-radius: 8px; }
-.lost-result { background: #fff7e7; color: #49372c; border-radius: 12px; padding: 12px; }
 @media (max-width: 720px) {
   .vocabulary-layout { grid-template-columns: 1fr; }
 }

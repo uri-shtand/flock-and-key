@@ -17,7 +17,7 @@ Use **לחווה הקודמת ולשמירות שלה** to open the earlier farm
 
 ### Vocabulary games and concept gallery
 
-Station home → **משחקונים** opens the five English vocabulary activities: Lost & Found, Café Shift, Fix It, Dad!, Message Relay, and Word Detectives. The activities use Hebrew controls and English requests, with free help and local resume.
+Station home → **משחקונים** opens the five English vocabulary activities: Lost & Found, Café Shift, Fix It, Dad!, Message Relay, and Word Detectives. The activities use Hebrew controls and English requests, with free help and local resume. In Lost & Found, read two clues, click words for Hebrew translations, and return one of four illustrated objects with a single click.
 
 Station home → **גלריית קונספט ארט** opens the five vocabulary-game concept illustrations separately. Choose a thumbnail or use previous/next; open the selected image at full size, or press Escape to return with focus restored. The gallery is view-only. Browsing does not change learning progress or bells. It fits the same three desktop target sizes; narrower layouts can scroll.
 
